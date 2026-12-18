@@ -2,8 +2,8 @@ import copy
 import random
 
 from affichage import afficher_evenements
-from base_de_donnees import recuperer_monstres_db
-
+from base_de_donnees import enregistrer_score, recuperer_monstres_db, supprimer_personnage_db
+from base_de_donnees import enregistrer_sauvegarde, recuperer_monstres_db, supprimer_personnage_db
 
 def est_entite_en_vie(entite):
 	return entite["hp"] > 0
@@ -103,8 +103,12 @@ def lancer_combat_a_mort(db, joueur, equipe):
 	monstres = recuperer_monstres_db(db)
 	joueur.actual_wave = 1
 	while est_equipe_en_vie(equipe):
-		monstre = selectionner_monstre_aleatoire(monstres)
+		monstre = copy_entity(selectionner_monstre_aleatoire(monstres))
 		victoire = lancer_vague(joueur, equipe, monstre)
 		if victoire:
 			joueur.actual_wave += 1
+			# enregistrer la sauvegarde du joueur dans la base de données
+			enregistrer_sauvegarde(db,joueur, equipe)
+	#supprimer lla sauvegarde du joueur de la base de données
+	supprimer_personnage_db(db, joueur)
 	return joueur.actual_wave

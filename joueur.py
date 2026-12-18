@@ -38,4 +38,8 @@ def est_nom_valide(nom, db):
 def est_nom_unique(nom, db):
 	if db["scores"].find_one({"player_name": nom}):
 		return False
+	#si le nom est dans les sauvegardes de personnages, il n'est pas unique
+		#return False				
+	if db["sauvegarde_jeu"].find_one({"player_name": nom}):
+		return False
 	return True
